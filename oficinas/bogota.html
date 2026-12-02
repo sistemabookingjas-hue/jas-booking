@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JAS Booking Bogotá 101</title></head><body><!--
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JAS Bogotá 101</title></head><body><!--
   JAS Forwarding – Reserva de puestos y salas de juntas (Bogotá) – v10
   Pegar TODO este contenido en el archivo *.webpage.copy.html de la página en Power Pages.
   CSS y JS van dentro de raw/endraw para que Liquid no los procese.
@@ -79,7 +79,7 @@
   <div id="jr-toast" class="jr-toast" hidden></div>
 </div>
 
-
+<!-- {% raw %} -->
 <style>
 #jas-reservas{--az:#0b2d5b;--az2:#1d4f91;--verde:#1f9d55;--rojo:#c0392b;--ambar:#e08e0b;--gris:#f3f5f8;--borde:#d9dee7;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#1f2733;max-width:1280px;margin:0 auto;padding:16px;box-sizing:border-box}
 /* v18: plano más grande — la página usa el 90% del ancho de la pantalla (hasta 1440px), saliendo del contenedor de Power Pages */
@@ -206,12 +206,10 @@
 <script>
 (async function () {
   var client=window.supabase.createClient('https://vaivheftorfpildxnvow.supabase.co','sb_publishable_l3j36iY3TrgcfwSxMTJlLQ_A4X8hzop');
-  var ses=await client.auth.getSession();
-  if(!ses.data.session){document.getElementById('jas-reservas').innerHTML='<p style="padding:24px">Inicia sesión desde JAS Booking para ver las reservas.</p>';return;}
-  var mine=await client.rpc('get_my_profile');
-  var profile=Array.isArray(mine.data)?mine.data[0]:mine.data;
-  if(mine.error||!profile||!profile.is_active){document.getElementById('jas-reservas').innerHTML='<p style="padding:24px">Perfil no autorizado.</p>';return;}
-  window.JAS_AUTH={client:client,profile:profile};
+  var session=await client.auth.getSession();if(!session.data.session){document.getElementById('jas-reservas').textContent='Inicia sesión desde JAS Booking.';return;}
+  var mine=await client.rpc('get_my_profile');var profile=Array.isArray(mine.data)?mine.data[0]:mine.data;
+  if(mine.error||!profile||!profile.is_active){document.getElementById('jas-reservas').textContent='Perfil no autorizado.';return;}
+  var JAS_AUTH={client:client,profile:profile};
 
   "use strict";
 
@@ -352,25 +350,10 @@
   var root = $("jas-reservas");
   function attr(n) { var v = (root.getAttribute(n) || "").trim(); return v.indexOf("{" + "{") > -1 ? "" : v; }
   function lista(a) { return (a || []).map(function (x) { return String(x).trim().toLowerCase(); }).filter(Boolean); }
-  var userId = JAS_AUTH.profile.id;
-  var usuarioActual = JAS_AUTH.profile.full_name;
-  var correoActual = JAS_AUTH.profile.email.toLowerCase();
-  var rolesActual = [];
-  var conSesion = true;
-  var esAdmin = JAS_AUTH.profile.is_admin === true;
-  var sb = JAS_AUTH.client;
-  var spaceByCode = {};
-  var spaceById = {};
-  function mapCode(id) {
-    if (/^P\d+$/.test(id)) return 'DESK-' + parseInt(id.slice(1),10);
-    if (id === 'SALA-1') return 'ROOM-MILAN';
-    if (id === 'SALA-2') return 'ROOM-COLOMBIA';
-    if (id.indexOf('PB-') === 0) return 'PHONE-' + id.slice(3);
-    return '';
-  }
-  function authError(e) { throw new Error((e && e.message) || 'Error de Supabase'); }
-  function timeString(h) { return String(h).padStart(2,'0') + ':00'; }
-  function bookingKey(id,date,h) { return claveDe(id,date,h); }
+  var userId=JAS_AUTH.profile.id,usuarioActual=JAS_AUTH.profile.full_name,correoActual=JAS_AUTH.profile.email.toLowerCase(),rolesActual=[],conSesion=true,esAdmin=JAS_AUTH.profile.is_admin===true;
+  var sb=JAS_AUTH.client,spaceByCode={},spaceById={};
+  function mapCode(id){if(/^P\d+$/.test(id))return 'DESK-'+parseInt(id.slice(1),10);if(id==='SALA-1')return 'ROOM-MILAN';if(id==='SALA-2')return 'ROOM-COLOMBIA';if(id.startsWith('PB-'))return 'PHONE-'+id.slice(3);return '';}
+  function fail(e){throw new Error(e?.message||'Error de Supabase')}
   var HORAS = [];
   for (var hx = CONFIG.horaInicio; hx < CONFIG.horaFin; hx++) HORAS.push(hx);
   var MSG_SSC = "Estos puestos de trabajo son para el uso de JAS SSC y no está permitido reservar en estos puestos. Solo podrá reservar del puesto 1 al " + (CONFIG.sscDesde - 1) + ".";
@@ -473,17 +456,7 @@
   function msgMax() { var m = mesesVentana(); return "Ha llegado al máximo de " + CONFIG.maxDiasMes + " reservas permitidas entre " + nombreMes(m[0]) + " y " + nombreMes(m[1]) + " (sumando Bogotá 101, Aeropuerto y Medellín)."; }
   function msgFueraVentana() { var m = mesesVentana(); return "Solo se puede reservar en " + nombreMes(m[0]) + " y " + nombreMes(m[1]) + ". Las fechas posteriores se habilitan al iniciar el siguiente mes."; }
   // Reservas de puesto del usuario en el mes actual y el siguiente, en ambas oficinas (claves P05_fecha y AER-P05_fecha)
-  function reservasVentana() {
-    var meses=mesesVentana(), fin=fechaMaxima();
-    return sb.from('bookings').select('booking_date,spaces(code,space_type,offices(name))')
-      .eq('profile_id',userId).eq('status','active').gte('booking_date',hoyISO()).lte('booking_date',fin)
-      .then(function(r){if(r.error) authError(r.error);
-        var days={};(r.data||[]).forEach(function(b){var sp=b.spaces||{};
-          if(sp.space_type!=='desk')return;
-          days[b.booking_date]={fecha:b.booking_date,oficina:sp.offices&&sp.offices.name||'',puesto:(sp.code||'').replace('DESK-','')};
-        });estado.misReservas=Object.keys(days).sort().map(function(k){return days[k]});return Object.keys(days);
-      });
-  }
+  function reservasVentana(){return sb.from('bookings').select('booking_date,spaces(code,space_type,offices(name))').eq('profile_id',userId).eq('status','active').gte('booking_date',hoyISO()).lte('booking_date',fechaMaxima()).then(function(r){if(r.error)fail(r.error);var days={};(r.data||[]).forEach(function(b){var sp=b.spaces||{};if(sp.space_type==='desk')days[b.booking_date]={fecha:b.booking_date,oficina:sp.offices?.name||'',puesto:(sp.code||'').replace('DESK-','')};});estado.misReservas=Object.values(days);return Object.keys(days);});}
   function pintarCupo() {
     var lista = estado.misReservas || [], n = lista.length, max = CONFIG.maxDiasMes, m = mesesVentana();
     var b = $("jr-cupo-btn"), pop = $("jr-cupo-pop");
@@ -519,31 +492,27 @@
     });
     return out;
   }
-  function filaDe(r) {return r;}
-  function leer(fecha) {
-    return sb.from('bookings').select('id,profile_id,space_id,booking_date,start_time,end_time,status')
-      .eq('booking_date',fecha).eq('status','active').then(function(res){
-        if(res.error) authError(res.error);
-        var regs=[];(res.data||[]).forEach(function(b){
-          var s=spaceById[b.space_id];if(!s)return;
-          var h=b.start_time?parseInt(b.start_time.slice(0,2),10):null;
-          var clave=bookingKey(s.oldId,fecha,h);
-          regs.push({id:b.id,clave:clave,puesto:s.oldId,nombre:b.profile_id===userId?usuarioActual:'Reservado',usuario:b.profile_id});
-        });return agrupar(regs,fecha);
-      });
-  }
-  function crear(puesto,fecha,nombre,hora) {
-    var sp=spaceByCode[mapCode(puesto)];if(!sp)return Promise.reject(new Error('Espacio no registrado'));
-    var b={profile_id:userId,space_id:sp.id,booking_date:fecha,status:'active'};
-    if(hora!=null){b.start_time=timeString(hora);b.end_time=timeString(hora+1)}
-    return sb.from('bookings').insert(b).then(function(r){if(r.error)authError(r.error);});
-  }
-  function actualizar(r,nombre) {return Promise.reject(new Error('La identidad de una reserva no puede modificarse. Cancela y crea una nueva.'));}
-  function eliminar(r) {
-    return sb.from('bookings').update({status:'cancelled',cancelled_at:new Date().toISOString()})
-      .eq('id',r.id).then(function(v){if(v.error)authError(v.error);});
-  }
-
+  function filaDe(r){return r;}
+  function leer(fecha){return Promise.all([
+    sb.from('bookings').select('id,profile_id,space_id,start_time').eq('booking_date',fecha).eq('status','active'),
+    sb.rpc('get_booking_owners',{p_office_code:'BOG101',p_date:fecha})
+  ]).then(function(results){
+    var own=results[0],names=results[1];if(own.error)fail(own.error);if(names.error)fail(names.error);
+    var ownMap={};(own.data||[]).forEach(function(b){var sp=spaceById[b.space_id];if(!sp)return;var h=b.start_time?parseInt(b.start_time.slice(0,2),10):null;ownMap[claveDe(sp.oldId,fecha,h)]=b;});
+    var regs=[];(names.data||[]).forEach(function(n){
+      var old=n.space_code.startsWith('DESK-')?'P'+String(parseInt(n.space_code.slice(5),10)).padStart(2,'0'):
+        n.space_code==='ROOM-MILAN'?'SALA-1':n.space_code==='ROOM-COLOMBIA'?'SALA-2':
+        n.space_code.startsWith('PHONE-')?'PB-'+n.space_code.slice(6):null;
+      if(!old)return;
+      var h=n.start_time?parseInt(n.start_time.slice(0,2),10):null;
+      var key=claveDe(old,fecha,h),mine=ownMap[key];
+      regs.push({id:mine?mine.id:null,clave:key,puesto:old,nombre:n.reserved_by||'Reservado',usuario:mine?userId:'otro-usuario'});
+    });
+    return agrupar(regs,fecha);
+  });}
+  function crear(puesto,fecha,nombre,hora){var sp=spaceByCode[mapCode(puesto)];if(!sp)return Promise.reject(new Error('Espacio no registrado'));var b={profile_id:userId,space_id:sp.id,booking_date:fecha,status:'active'};if(hora!=null){b.start_time=String(hora).padStart(2,'0')+':00';b.end_time=String(hora+1).padStart(2,'0')+':00';}return sb.from('bookings').insert(b).then(function(r){if(r.error)fail(r.error);});}
+  function actualizar(r,nombre){return Promise.reject(new Error('No se puede cambiar la identidad de una reserva.'));}
+  function eliminar(r){return sb.from('bookings').update({status:'cancelled',cancelled_at:new Date().toISOString()}).eq('id',r.id).then(function(v){if(v.error)fail(v.error);});}
   /* ---------- Render ---------- */
   function cargar() {
     $("jr-fecha").value = estado.fecha;
@@ -718,7 +687,7 @@
     if (estado.guardando || esPasada()) return;
     var id = estado.actual, e = MAPA[id], fecha = estado.fecha, nombre = $("jr-nombre").value.replace(/\s+/g, " ").trim();
     if (nombre.length < 3) { toast("Escriba el nombre completo (mínimo 3 caracteres).", true); return; }
-    var sufijo = " Ya es visible para todos.";
+    var sufijo = DEMO ? " (modo demo)." : " Ya es visible para todos.";
     if (e.tipo === "Sala") {
       var horas = selSala().libres;
       if (!horas.length) return;
@@ -819,18 +788,11 @@
     render();
     return;
   }
-  var officeResult=await sb.from('offices').select('id').eq('code','BOG101').single();
-  if(officeResult.error) authError(officeResult.error);
-  var spacesResult=await sb.from('spaces').select('id,code,space_type,is_reservable').eq('office_id',officeResult.data.id);
-  if(spacesResult.error) authError(spacesResult.error);
-  (spacesResult.data||[]).forEach(function(s){
-    var oldId=s.code.indexOf('DESK-')===0?'P'+String(parseInt(s.code.slice(5),10)).padStart(2,'0'):
-      s.code==='ROOM-MILAN'?'SALA-1':s.code==='ROOM-COLOMBIA'?'SALA-2':
-      s.code.indexOf('PHONE-')===0?'PB-'+s.code.slice(6):null;
-    if(oldId){spaceByCode[s.code]=s;spaceById[s.id]={oldId:oldId};}
-  });
+  var office=await sb.from('offices').select('id').eq('code','BOG101').single();if(office.error)fail(office.error);
+  var spaces=await sb.from('spaces').select('id,code').eq('office_id',office.data.id);if(spaces.error)fail(spaces.error);
+  (spaces.data||[]).forEach(function(sp){var old=sp.code.startsWith('DESK-')?'P'+String(parseInt(sp.code.slice(5),10)).padStart(2,'0'):sp.code==='ROOM-MILAN'?'SALA-1':sp.code==='ROOM-COLOMBIA'?'SALA-2':sp.code.startsWith('PHONE-')?'PB-'+sp.code.slice(6):null;if(old){spaceByCode[sp.code]=sp;spaceById[sp.id]={oldId:old};}});
   sessionStorage.removeItem("jrLoginIntentos");
-  $("jr-quien").textContent = usuarioActual; $("jr-nombre").value = usuarioActual; $("jr-nombre").readOnly = true;
+  $("jr-quien").textContent=usuarioActual;$("jr-nombre").value=usuarioActual;$("jr-nombre").readOnly=true;
   $("jr-cupo-btn").addEventListener("click", function (ev) { ev.stopPropagation(); var c = $("jr-cupo"), a = !c.classList.contains("abierto"); c.classList.toggle("abierto", a); this.setAttribute("aria-expanded", a); });
   document.addEventListener("click", function (ev) { var c = $("jr-cupo"); if (c && !c.contains(ev.target)) { c.classList.remove("abierto"); $("jr-cupo-btn").setAttribute("aria-expanded", "false"); } });
 
@@ -839,7 +801,7 @@
   cargar();
 })();
 </script>
-
+<!-- {% endraw %} -->
 <html xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882"><head>
 <!--[if gte mso 9]><xml>
 <mso:CustomDocumentProperties>
