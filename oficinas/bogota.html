@@ -479,7 +479,7 @@
     Object.keys(estado.locales).forEach(function (k) { if (ahora - estado.locales[k].t > VIGENCIA_LOCAL) delete estado.locales[k]; });
     regs = regs.filter(function (r) { return !estado.borrados[r.clave]; });
     regs.forEach(function (r) { vistos[r.clave] = 1; });
-    Object.keys(estado.locales).forEach(function (k) { var l = estado.locales[k]; if (l.fecha === fecha && !vistos[k]) regs.push(l.reg); });
+    if (DEMO) Object.keys(estado.locales).forEach(function (k) { var l = estado.locales[k]; if (l.fecha === fecha && !vistos[k]) regs.push(l.reg); });
     regs.forEach(function (r) {
       var e = MAPA[r.puesto]; if (!e) return;
       if (r.clave && r.clave.indexOf("_" + fecha) < 0) return;          // otra fecha
@@ -498,7 +498,7 @@
     sb.rpc('get_booking_owners',{p_office_code:'BOG101',p_date:fecha})
   ]).then(function(results){
     var own=results[0],names=results[1];if(own.error)fail(own.error);if(names.error)fail(names.error);
-    var ownMap={};(own.data||[]).forEach(function(b){var sp=spaceById[b.space_id];if(!sp)return;var h=b.start_time?parseInt(b.start_time.slice(0,2),10):null;ownMap[claveDe(sp.oldId,fecha,h)]=b;});
+    var ownMap={};(own.data||[]).forEach(function(b){var sp=spaceById[b.space_id];if(!sp)return;var h=b.start_time?parseInt(b.start_time.slice(0,2),10):null;if(b.profile_id===userId)ownMap[claveDe(sp.oldId,fecha,h)]=b;});
     var regs=[];(names.data||[]).forEach(function(n){
       var old=n.space_code.startsWith('DESK-')?'P'+String(parseInt(n.space_code.slice(5),10)).padStart(2,'0'):
         n.space_code==='ROOM-MILAN'?'SALA-1':n.space_code==='ROOM-COLOMBIA'?'SALA-2':
