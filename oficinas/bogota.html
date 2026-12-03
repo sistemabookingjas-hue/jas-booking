@@ -456,7 +456,29 @@
   function msgMax() { var m = mesesVentana(); return "Ha llegado al máximo de " + CONFIG.maxDiasMes + " reservas permitidas entre " + nombreMes(m[0]) + " y " + nombreMes(m[1]) + " (sumando Bogotá 101, Aeropuerto y Medellín)."; }
   function msgFueraVentana() { var m = mesesVentana(); return "Solo se puede reservar en " + nombreMes(m[0]) + " y " + nombreMes(m[1]) + ". Las fechas posteriores se habilitan al iniciar el siguiente mes."; }
   // Reservas de puesto del usuario en el mes actual y el siguiente, en ambas oficinas (claves P05_fecha y AER-P05_fecha)
-  function reservasVentana(){return sb.from('bookings').select('booking_date,spaces(code,space_type,offices(name))').eq('profile_id',userId).eq('status','active').gte('booking_date',hoyISO()).lte('booking_date',fechaMaxima()).then(function(r){if(r.error)fail(r.error);var days={};(r.data||[]).forEach(function(b){var sp=b.spaces||{};if(sp.space_type==='desk')days[b.booking_date]={fecha:b.booking_date,oficina:sp.offices?.name||'',puesto:(sp.code||'').replace('DESK-','')};});estado.misReservas=Object.values(days);return Object.keys(days);});}
+  function reservasVentana(){
+    return sb.from('bookings').select('booking_date,space_id').eq('profile_id',userId)
+      .eq('status','active').gte('booking_date',hoyISO()).lte('booking_date',fechaMaxima())
+      .then(function(r){
+        if(r.error)fail(r.error);
+        var ids=[...new Set((r.data||[]).map(function(x){return x.space_id;}))];
+        if(!ids.length){estado.misReservas=[];return [];}
+        return sb.from('spaces').select('id,code,space_type,office_id').in('id',ids).then(function(sr){
+          if(sr.error)fail(sr.error);
+          var sm={};(sr.data||[]).forEach(function(sp){sm[sp.id]=sp;});
+          var days={};(r.data||[]).forEach(function(b){
+            var sp=sm[b.space_id];if(!sp||sp.space_type!=='desk')return;
+            days[b.booking_date]={fecha:b.booking_date,oficina:sp.office_id,puesto:sp.code.replace('DESK-','')};
+          });
+          return sb.from('offices').select('id,name').then(function(or){
+            if(or.error)fail(or.error);
+            var om={};(or.data||[]).forEach(function(o){om[o.id]=o.name;});
+            estado.misReservas=Object.keys(days).sort().map(function(d){var item=days[d];item.oficina=om[item.oficina]||'Oficina';return item;});
+            return Object.keys(days);
+          });
+        });
+      });
+  }
   function pintarCupo() {
     var lista = estado.misReservas || [], n = lista.length, max = CONFIG.maxDiasMes, m = mesesVentana();
     var b = $("jr-cupo-btn"), pop = $("jr-cupo-pop");
@@ -471,7 +493,7 @@
     pop.innerHTML = html;
     $("jr-cupo").hidden = false;
   }
-  function actualizarCupo() { if (!userId && !DEMO) return; reservasVentana().then(pintarCupo).catch(function () {}); }
+  function actualizarCupo() { if (!userId && !DEMO) return; reservasVentana().then(pintarCupo).catch(function (e) { console.error("Error contador de reservas:",e); var b=$("jr-cupo-btn");if(b)b.textContent="Error al cargar cupo";$("jr-cupo").hidden=false; }); }
   /* ---------- Datos ---------- */
   function agrupar(regs, fecha) {
     var out = { puestos: {}, salas: {} }, ahora = Date.now(), vistos = {};
