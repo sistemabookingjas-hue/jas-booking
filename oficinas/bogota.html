@@ -207,6 +207,9 @@
 #jas-reservas .jr-cupo-reserva:hover .jr-cupo-cancelar,#jas-reservas .jr-cupo-cancelar:focus-visible{opacity:1;background:#a52720;outline-offset:2px}
 #jas-reservas .jr-cupo-cancelar:disabled{opacity:.5;cursor:wait}
 #jas-reservas .jr-cupo-pop{width:min(390px,calc(100vw - 28px))}
+
+#jas-reservas .jr-hora.vencida,#jas-reservas .jr-hora.vencida:disabled{background:#e5e7eb!important;border-color:#9ca3af!important;color:#6b7280!important;opacity:1!important;cursor:not-allowed!important}
+#jas-reservas .jr-hora.vencida span{color:#6b7280!important}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -552,10 +555,50 @@
     return out;
   }
   function filaDe(r){return r;}
-  function leer(fecha){return Promise.all([sb.from('bookings').select('id,profile_id,space_id,start_time').eq('booking_date',fecha).eq('status','active'),sb.rpc('get_booking_owners',{p_office_code:'BOG101',p_date:fecha})]).then(function(results){var own=results[0],names=results[1];if(own.error)fail(own.error);if(names.error)fail(names.error);var ownMap={};(own.data||[]).forEach(function(b){var sp=spaceById[b.space_id];if(!sp||b.profile_id!==userId)return;var h=b.start_time?parseInt(b.start_time.slice(0,2),10):null;ownMap[claveDe(sp.oldId,fecha,h)]=b;});var regs=[];(names.data||[]).forEach(function(n){var old=n.space_code.startsWith('DESK-')?'P'+String(parseInt(n.space_code.slice(5),10)).padStart(2,'0'):n.space_code==='ROOM-MILAN'?'SALA-1':n.space_code==='ROOM-COLOMBIA'?'SALA-2':n.space_code.startsWith('PHONE-')?'PB-'+n.space_code.slice(6):null;if(!old)return;var h=n.start_time?parseInt(n.start_time.slice(0,2),10):null,key=claveDe(old,fecha,h),mine=ownMap[key];regs.push({id:mine?mine.id:null,clave:key,puesto:old,nombre:n.reserved_by||'Reservado',usuario:mine?userId:'otro-usuario'});});return agrupar(regs,fecha);});}
+  function leer(fecha){
+    return Promise.all([
+      sb.from('bookings').select('id,profile_id,space_id,start_time').eq('booking_date',fecha).eq('status','active'),
+      sb.rpc('get_booking_owners',{p_office_code:'BOG101',p_date:fecha}),
+      sb.rpc('get_admin_booking_ids',{p_office_code:'BOG101',p_date:fecha})
+    ]).then(function(results){
+      var own=results[0],names=results[1],admin=results[2];
+      if(own.error)fail(own.error);if(names.error)fail(names.error);
+      if(admin.error)fail(admin.error);
+      var ids={};
+      (own.data||[]).forEach(function(b){
+        var sp=spaceById[b.space_id];if(!sp||b.profile_id!==userId)return;
+        var h=b.start_time?parseInt(b.start_time.slice(0,2),10):null;
+        ids[claveDe(sp.oldId,fecha,h)]={id:b.id,usuario:userId};
+      });
+      if(esAdmin)(admin.data||[]).forEach(function(b){
+        var old=b.space_code.startsWith('DESK-')?'P'+String(parseInt(b.space_code.slice(5),10)).padStart(2,'0'):
+          b.space_code==='ROOM-MILAN'?'SALA-1':b.space_code==='ROOM-COLOMBIA'?'SALA-2':
+          b.space_code.startsWith('PHONE-')?'PB-'+b.space_code.slice(6):null;
+        if(!old)return;
+        var h=b.start_time?parseInt(b.start_time.slice(0,2),10):null;
+        var key=claveDe(old,fecha,h);
+        if(!ids[key])ids[key]={id:b.booking_id,usuario:'otro-usuario'};
+      });
+      var regs=[];(names.data||[]).forEach(function(n){
+        var old=n.space_code.startsWith('DESK-')?'P'+String(parseInt(n.space_code.slice(5),10)).padStart(2,'0'):
+          n.space_code==='ROOM-MILAN'?'SALA-1':n.space_code==='ROOM-COLOMBIA'?'SALA-2':
+          n.space_code.startsWith('PHONE-')?'PB-'+n.space_code.slice(6):null;
+        if(!old)return;
+        var h=n.start_time?parseInt(n.start_time.slice(0,2),10):null,key=claveDe(old,fecha,h),match=ids[key];
+        regs.push({id:match?match.id:null,clave:key,puesto:old,nombre:n.reserved_by||'Reservado',usuario:match?match.usuario:'otro-usuario'});
+      });
+      return agrupar(regs,fecha);
+    });
+  }
   function crear(puesto,fecha,nombre,hora){var sp=spaceByCode[mapCode(puesto)];if(!sp)return Promise.reject(new Error('Espacio no registrado'));var b={profile_id:userId,space_id:sp.id,booking_date:fecha,status:'active'};if(hora!=null){b.start_time=String(hora).padStart(2,'0')+':00';b.end_time=String(hora+1).padStart(2,'0')+':00';}return sb.from('bookings').insert(b).then(function(r){if(r.error)fail(r.error);});}
   function actualizar(r,nombre){return Promise.reject(new Error('No se puede cambiar la identidad de una reserva.'));}
-  function eliminar(r){return sb.from('bookings').update({status:'cancelled',cancelled_at:new Date().toISOString()}).eq('id',r.id).then(function(v){if(v.error)fail(v.error);});}
+  function eliminar(r){
+    if(!r||!Number.isSafeInteger(Number(r.id))||Number(r.id)<=0)return Promise.reject(new Error('No se encontró el identificador de la reserva.'));
+    return sb.rpc('cancel_booking',{p_booking_id:Number(r.id)}).then(function(result){
+      if(result.error)fail(result.error);
+      if(result.data!==true)throw new Error('Supabase no confirmó la cancelación.');
+    });
+  }
   /* ---------- Render ---------- */
   function cargar() {
     $("jr-fecha").value = estado.fecha;
@@ -671,19 +714,29 @@
     inp.value = s ? s.nombre : usuarioActual;
     inp.disabled = !puedeReservar;
     $("jr-nombre-wrap").hidden = !puedeReservar && !s;
-    $("jr-aplicar").hidden = !puedeReservar;
+    $("jr-aplicar").hidden = !puedeReservar || !!s;
     $("jr-aplicar").textContent = s ? "Actualizar nombre" : "Reservar";
     $("jr-liberar").hidden = !puedeLiberar;
     $("jr-liberar").textContent = "Liberar";
     if (puedeReservar) setTimeout(function () { inp.focus(); inp.select(); }, 30);
+  }
+  function horaYaIniciada(fecha,h){
+    var ahora=new Date();
+    var partes=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(ahora);
+    var v={};partes.forEach(function(p){v[p.type]=p.value;});
+    var dia=v.year+'-'+v.month+'-'+v.day;
+    if(fecha<dia)return true;if(fecha>dia)return false;
+    return Number(h)<=Number(v.hour);
   }
   function abrirSala(e) {
     var res = estado.server.salas[e.id] || {}, ro = esPasada();
     $("jr-horas-wrap").hidden = false;
     $("jr-horas").innerHTML = HORAS.map(function (h) {
       var r = res[h];
-      return '<button type="button" class="jr-hora' + (r ? " ocupada" : "") + '" data-h="' + h + '"' + (ro ? " disabled" : "") + ' title="' + (r ? "Reservada por " + esc(r.nombre) : "Libre") + '">' +
-        "<b>" + rango(h) + "</b><span>" + (r ? "Reservada por " + esc(r.nombre) : "Libre") + "</span></button>";
+      var vencida=horaYaIniciada(estado.fecha,h);
+      var deshabilitada=ro || vencida || (!!r && !puedeModificar(r));
+      return '<button type="button" class="jr-hora' + (vencida ? " vencida" : r ? " ocupada" : "") + '" data-h="' + h + '"' + (deshabilitada ? " disabled" : "") + ' title="' + (vencida ? "No disponible: horario iniciado" : r ? "Reservada por " + esc(r.nombre) : "Libre") + '">' +
+        "<b>" + rango(h) + "</b><span>" + (vencida ? "No disponible: horario iniciado" : r ? "Reservada por " + esc(r.nombre) : "Libre") + "</span></button>";
     }).join("");
     $("jr-nombre").value = usuarioActual;
     $("jr-nombre").disabled = ro;
@@ -732,7 +785,7 @@
     if (nombre.length < 3) { toast("Escriba el nombre completo (mínimo 3 caracteres).", true); return; }
     var sufijo = DEMO ? " (modo demo)." : " Ya es visible para todos.";
     if (e.tipo === "Sala") {
-      var horas = selSala().libres;
+      var horas = selSala().libres; if(horas.some(function(h){return horaYaIniciada(fecha,h)})){toast("No puedes reservar horarios que ya comenzaron.",true);return;}
       if (!horas.length) return;
       terminar(leer(fecha).then(function (act) {
         var res = act.salas[id] || {}, choques = horas.filter(function (h) { return res[h]; });
