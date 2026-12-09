@@ -200,6 +200,13 @@
 #jas-reservas .jr-cupo-pop .jr-cupo-vacio{font-size:.8rem;color:#667085;padding:6px 0}
 #jas-reservas .jr-cupo-pop .jr-cupo-pie{margin-top:8px;padding-top:8px;border-top:1px solid #eef1f5;font-size:.75rem;font-weight:700;color:var(--verde)}
 #jas-reservas .jr-cupo-pop .jr-cupo-pie.lleno{color:var(--rojo)}
+
+#jas-reservas .jr-cupo-pop li.jr-cupo-reserva{display:grid;grid-template-columns:75px minmax(0,1fr) auto;align-items:center;gap:6px}
+#jas-reservas .jr-cupo-pop li.jr-cupo-reserva span{text-align:left;overflow-wrap:anywhere}
+#jas-reservas .jr-cupo-cancelar{border:1px solid #b42318;background:#c0392b;color:#fff;border-radius:5px;padding:5px 7px;font-size:11px;font-weight:700;cursor:pointer;opacity:.88}
+#jas-reservas .jr-cupo-reserva:hover .jr-cupo-cancelar,#jas-reservas .jr-cupo-cancelar:focus-visible{opacity:1;background:#a52720;outline-offset:2px}
+#jas-reservas .jr-cupo-cancelar:disabled{opacity:.5;cursor:wait}
+#jas-reservas .jr-cupo-pop{width:min(390px,calc(100vw - 28px))}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -477,7 +484,7 @@
   function msgMax() { var m = mesesVentana(); return "Ha llegado al máximo de " + CONFIG.maxDiasMes + " reservas permitidas entre " + nombreMes(m[0]) + " y " + nombreMes(m[1]) + " (sumando Bogotá 101, Aeropuerto y Medellín)."; }
   function msgFueraVentana() { var m = mesesVentana(); return "Solo se puede reservar en " + nombreMes(m[0]) + " y " + nombreMes(m[1]) + ". Las fechas posteriores se habilitan al iniciar el siguiente mes."; }
   // Reservas de puesto del usuario en el mes actual y el siguiente, en ambas oficinas (claves P05_fecha y AER-P05_fecha)
-  function reservasVentana(){return sb.from('bookings').select('booking_date,space_id').eq('profile_id',userId).eq('status','active').gte('booking_date',hoyISO()).lte('booking_date',fechaMaxima()).then(async function(r){if(r.error)fail(r.error);var ids=[...new Set((r.data||[]).map(x=>x.space_id))];if(!ids.length){estado.misReservas=[];return [];}var sr=await sb.from('spaces').select('id,code,space_type,office_id').in('id',ids);if(sr.error)fail(sr.error);var omr=await sb.from('offices').select('id,name');if(omr.error)fail(omr.error);var sm=Object.fromEntries((sr.data||[]).map(x=>[x.id,x]));var om=Object.fromEntries((omr.data||[]).map(x=>[x.id,x.name]));var days={};(r.data||[]).forEach(function(b){var sp=sm[b.space_id];if(sp?.space_type==='desk')days[b.booking_date]={fecha:b.booking_date,oficina:om[sp.office_id]||'Oficina',puesto:sp.code.replace('DESK-','')};});estado.misReservas=Object.keys(days).sort().map(x=>days[x]);return Object.keys(days);});}
+  function reservasVentana(){return sb.from('bookings').select('id,booking_date,space_id').eq('profile_id',userId).eq('status','active').gte('booking_date',hoyISO()).lte('booking_date',fechaMaxima()).then(async function(r){if(r.error)fail(r.error);var ids=[...new Set((r.data||[]).map(x=>x.space_id))];if(!ids.length){estado.misReservas=[];return [];}var sr=await sb.from('spaces').select('id,code,space_type,office_id').in('id',ids);if(sr.error)fail(sr.error);var omr=await sb.from('offices').select('id,name');if(omr.error)fail(omr.error);var sm=Object.fromEntries((sr.data||[]).map(x=>[x.id,x]));var om=Object.fromEntries((omr.data||[]).map(x=>[x.id,x.name]));var days={};(r.data||[]).forEach(function(b){var sp=sm[b.space_id];if(sp?.space_type==='desk')days[b.booking_date]={id:b.id,fecha:b.booking_date,oficina:om[sp.office_id]||'Oficina',puesto:sp.code.replace('DESK-','')};});estado.misReservas=Object.keys(days).sort().map(x=>days[x]);return Object.keys(days);});}
   function pintarCupo() {
     var lista = estado.misReservas || [], n = lista.length, max = CONFIG.maxDiasMes, m = mesesVentana();
     var b = $("jr-cupo-btn"), pop = $("jr-cupo-pop");
@@ -486,12 +493,43 @@
     b.title = "Ver mis reservas";
     var html = "<h4>Mis reservas</h4><p class=\"jr-cupo-sub\">" + esc(nombreMes(m[0])) + " y " + esc(nombreMes(m[1])) + " · Bogotá 101, Aeropuerto y Medellín</p>";
     if (!n) html += '<div class="jr-cupo-vacio">Aún no tiene reservas de puesto.</div>';
-    else html += "<ul>" + lista.map(function (r) { return "<li><b>" + fechaCorta(r.fecha) + "</b><span>" + esc(r.oficina) + " · Puesto " + esc(r.puesto) + "</span></li>"; }).join("") + "</ul>";
+    else html += "<ul>" + lista.map(function (r) {
+      return '<li class="jr-cupo-reserva"><b>' + fechaCorta(r.fecha) + '</b>' +
+        '<span>' + esc(r.oficina) + ' · Puesto ' + esc(r.puesto) + '</span>' +
+        '<button type="button" class="jr-cupo-cancelar" data-booking-id="' + Number(r.id) + '" aria-label="Cancelar reserva del ' + esc(fechaCorta(r.fecha)) + '">Cancelar</button></li>';
+    }).join("") + "</ul>";
     var libres = Math.max(0, max - n);
     html += '<div class="jr-cupo-pie' + (libres ? "" : " lleno") + '">' + (libres ? "Le quedan " + libres + (libres === 1 ? " reserva disponible." : " reservas disponibles.") : "Ya usó todas sus reservas de este periodo.") + "</div>";
     pop.innerHTML = html;
     $("jr-cupo").hidden = false;
   }
+  // Cancelación directa de reservas propias, incluso si pertenecen a otra oficina.
+  // La autorización se comprueba también en la función segura de Supabase.
+  var cancelacionCupoEnCurso = false;
+  async function cancelarDesdeCupo(id, boton) {
+    if(cancelacionCupoEnCurso || !Number.isSafeInteger(id) || id<=0)return;
+    var item=(estado.misReservas||[]).find(function(r){return r.id===id;});
+    if(!item)return;
+    if(!window.confirm('¿Cancelar tu reserva de '+item.oficina+', puesto '+item.puesto+', para el '+fechaCorta(item.fecha)+'?'))return;
+    cancelacionCupoEnCurso=true;
+    boton.disabled=true;boton.textContent='Cancelando...';
+    try {
+      var resultado=await sb.rpc('cancel_booking',{p_booking_id:id});
+      if(resultado.error)throw resultado.error;
+      await reservasVentana();pintarCupo();
+      await cargar();
+    } catch(error) {
+      console.error('Error al cancelar desde Mis reservas:',error);
+      alert('No se pudo cancelar la reserva: '+(error.message||'Error desconocido'));
+      boton.disabled=false;boton.textContent='Cancelar';
+    } finally {cancelacionCupoEnCurso=false;}
+  }
+  $("jr-cupo-pop").addEventListener('click',function(event){
+    var boton=event.target.closest('.jr-cupo-cancelar');
+    if(!boton)return;
+    event.preventDefault();event.stopPropagation();
+    cancelarDesdeCupo(Number(boton.dataset.bookingId),boton);
+  });
   function actualizarCupo() { if (!userId && !DEMO) return; reservasVentana().then(pintarCupo).catch(function (e) { console.error("Error contador de reservas:",e); var b=$("jr-cupo-btn");if(b)b.textContent="Error al cargar cupo";$("jr-cupo").hidden=false; }); }
   /* ---------- Datos ---------- */
   function agrupar(regs, fecha) {
