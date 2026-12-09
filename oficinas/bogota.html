@@ -206,7 +206,27 @@
 <script>
 (async function () {
   var client=window.supabase.createClient('https://vaivheftorfpildxnvow.supabase.co','sb_publishable_l3j36iY3TrgcfwSxMTJlLQ_A4X8hzop');
-  var session=await client.auth.getSession();if(!session.data.session){document.getElementById('jas-reservas').textContent='Inicia sesión desde JAS Booking.';return;}
+  // Sincronizar la sesion con el portal antes de consultar el perfil.
+  async function esperarSesion(){
+    var credenciales=null;
+    function recibir(ev){if(ev.origin===location.origin && ev.source===window.parent && ev.data?.type==='JAS_AUTH_SESSION')credenciales=ev.data.session;}
+    window.addEventListener('message',recibir);
+    try{
+      for(var intento=0;intento<18;intento++){
+        var actual=await client.auth.getSession();
+        if(actual.data?.session)return actual.data.session;
+        if(credenciales){
+          var r=await client.auth.setSession(credenciales);
+          if(!r.error && r.data.session)return r.data.session;
+        }
+        if(window.parent!==window)window.parent.postMessage({type:'JAS_AUTH_REQUEST'},location.origin);
+        await new Promise(function(resolve){setTimeout(resolve,350)});
+      }
+      return null;
+    }finally{window.removeEventListener('message',recibir);}
+  }
+  var session=await esperarSesion();
+  if(!session){var av=document.getElementById('jr-aviso');av.hidden=false;av.textContent='No fue posible sincronizar la sesion. Cierre sesion e ingrese nuevamente.';return;}
   var mine=await client.rpc('get_my_profile');var profile=Array.isArray(mine.data)?mine.data[0]:mine.data;
   if(mine.error||!profile||!profile.is_active){document.getElementById('jas-reservas').textContent='Perfil no autorizado.';return;}
   var JAS_AUTH={client:client,profile:profile};
@@ -787,12 +807,4 @@
 })();
 </script>
 <!-- {% endraw %} -->
-<html xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882"><head>
-<!--[if gte mso 9]><xml>
-<mso:CustomDocumentProperties>
-<mso:_dlc_DocId msdt:dt="string">FZZC36VWXTU7-372520290-1441074</mso:_dlc_DocId>
-<mso:_dlc_DocIdItemGuid msdt:dt="string">debe8fb0-adce-4cda-bac1-10e420d9637f</mso:_dlc_DocIdItemGuid>
-<mso:_dlc_DocIdUrl msdt:dt="string">https://wwjwm.sharepoint.com/sites/LATAM/Colombia/_layouts/15/DocIdRedir.aspx?ID=FZZC36VWXTU7-372520290-1441074, FZZC36VWXTU7-372520290-1441074</mso:_dlc_DocIdUrl>
-</mso:CustomDocumentProperties>
-</xml><![endif]-->
-</head></body></html>
+</body></html>
