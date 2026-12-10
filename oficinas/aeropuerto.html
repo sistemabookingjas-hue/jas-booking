@@ -1,11 +1,11 @@
-<!--
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JAS Aeropuerto</title></head><body><!--
   JAS Forwarding – Reserva de puestos de juntas (Bogotá) – v10
   Pegar TODO este contenido en el archivo *.webpage.copy.html de la página en Power Pages.
   CSS y JS van dentro de raw/endraw para que Liquid no los procese.
   v7: SSC = puestos 53–76 · lectura por clave (corrige reservas que no se veían) · actualización inmediata del plano
       · calendario + Buscar en la barra superior · botón Verificar disponibilidad.
 -->
-<div id="jas-reservas" data-userid="{{ user.id }}" data-usuario="{{ user.fullname }}" data-correo="{{ user.emailaddress1 }}" data-roles="{{ user.roles | join: ',' }}">
+<div id="jas-reservas" data-userid="" data-usuario="" data-correo="" data-roles="">
   <header class="jr-header">
     <div class="jr-brand">
       <img class="jr-logo" alt="JAS · People make the difference" src="data:image/png;base64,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">
@@ -203,10 +203,17 @@
 #jas-reservas .jr-cupo-pop .jr-cupo-vacio{font-size:.8rem;color:#667085;padding:6px 0}
 #jas-reservas .jr-cupo-pop .jr-cupo-pie{margin-top:8px;padding-top:8px;border-top:1px solid #eef1f5;font-size:.75rem;font-weight:700;color:var(--verde)}
 #jas-reservas .jr-cupo-pop .jr-cupo-pie.lleno{color:var(--rojo)}
-</style>
+#jas-reservas .jr-cupo-reserva{display:grid;grid-template-columns:75px minmax(0,1fr) auto;gap:6px;align-items:center}#jas-reservas .jr-cupo-cancelar{background:#c0392b;color:#fff;border:0;border-radius:5px;padding:5px 7px;font-size:11px;cursor:pointer}</style>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-(function () {
+(async function () {
+  var client=window.supabase.createClient('https://vaivheftorfpildxnvow.supabase.co','sb_publishable_l3j36iY3TrgcfwSxMTJlLQ_A4X8hzop');
+  async function esperarSesion(){var credentials=null;function receive(ev){if(ev.origin===location.origin&&ev.source===window.parent&&ev.data?.type==='JAS_AUTH_SESSION')credentials=ev.data.session;}window.addEventListener('message',receive);try{for(var i=0;i<18;i++){var r=await client.auth.getSession();if(r.data?.session)return r.data.session;if(credentials){var x=await client.auth.setSession(credentials);if(!x.error&&x.data.session)return x.data.session;}if(window.parent!==window)window.parent.postMessage({type:'JAS_AUTH_REQUEST'},location.origin);await new Promise(resolve=>setTimeout(resolve,350));}return null;}finally{window.removeEventListener('message',receive);}}
+  var session=await esperarSesion();if(!session){document.getElementById('jas-reservas').textContent='No se pudo sincronizar la sesión. Inicia sesión nuevamente.';return;}
+  var mine=await client.rpc('get_my_profile');var profile=Array.isArray(mine.data)?mine.data[0]:mine.data;if(mine.error||!profile||!profile.is_active){document.getElementById('jas-reservas').textContent='Perfil no autorizado.';return;}
+  var JAS_AUTH={client:client,profile:profile};
+
   "use strict";
 
   /* ===================== CONFIGURACIÓN ===================== */
@@ -254,7 +261,7 @@
 
   var PLANO_B64 = "../assets/plano-aeropuerto.png";
 
-  var DEMO = true; // GitHub Pages: modo demostracion hasta conectar Supabase
+  var DEMO = false;
   var DEMO_KEY = "jasReservasDemo";
 
   var COORD = {}, W = 5.6, H = 11.0;
@@ -281,12 +288,10 @@
   var root = $("jas-reservas");
   function attr(n) { var v = (root.getAttribute(n) || "").trim(); return v.indexOf("{" + "{") > -1 ? "" : v; }
   function lista(a) { return (a || []).map(function (x) { return String(x).trim().toLowerCase(); }).filter(Boolean); }
-  var userId = attr("data-userid") || (DEMO ? "DEMO" : "");
-  var usuarioActual = attr("data-usuario") || attr("data-correo");
-  var correoActual = attr("data-correo").toLowerCase();
-  var rolesActual = lista(attr("data-roles").split(","));
-  var conSesion = !!attr("data-userid");
-  var esAdmin = !!correoActual && lista(CONFIG.admins).indexOf(correoActual) > -1;
+  var userId=JAS_AUTH.profile.id,usuarioActual=JAS_AUTH.profile.full_name,correoActual=JAS_AUTH.profile.email.toLowerCase(),rolesActual=[],conSesion=true,esAdmin=JAS_AUTH.profile.is_admin===true;
+  var sb=JAS_AUTH.client,spaceByCode={},spaceById={};
+  function mapCode(id){if(/^P\d+$/.test(id))return 'DESK-'+parseInt(id.slice(1),10);return '';}
+  function fail(e){throw new Error(e?.message||'Error de Supabase');}
   var HORAS = [];
   for (var hx = CONFIG.horaInicio; hx < CONFIG.horaFin; hx++) HORAS.push(hx);
   var MSG_SSC = "Estos puestos de trabajo son para el uso de JAS SSC y no está permitido reservar en estos puestos. Solo podrá reservar del puesto 1 al " + (CONFIG.sscDesde - 1) + ".";
@@ -391,23 +396,7 @@
   function msgMax() { var m = mesesVentana(); return "Ha llegado al máximo de " + CONFIG.maxDiasMes + " reservas permitidas entre " + nombreMes(m[0]) + " y " + nombreMes(m[1]) + " (sumando Bogotá 101, Aeropuerto y Medellín)."; }
   function msgFueraVentana() { var m = mesesVentana(); return "Solo se puede reservar en " + nombreMes(m[0]) + " y " + nombreMes(m[1]) + ". Las fechas posteriores se habilitan al iniciar el siguiente mes."; }
   // Reservas de puesto del usuario en el mes actual y el siguiente, en ambas oficinas (claves P05_fecha y AER-P05_fecha)
-  function reservasVentana() {
-    var meses = mesesVentana(), dias = {};
-    function sumar(clave, nombre) {
-      var m = /^(?:AER-|MED-)?P\d+_(\d{4}-\d{2}-\d{2})$/.exec(clave || "");
-      if (!m || meses.indexOf(m[1].slice(0, 7)) < 0 || estado.borrados[clave]) return;
-      if (m[1] < hoyISO()) return;   // días ya pasados: se vencen solos, no cuentan ni se muestran (siguen guardados en Dataverse)
-      if (esAdmin && nombre && normNom(nombre) !== normNom(usuarioActual)) return;   // reservas hechas por un administrador para otras personas
-      var pm = /^(AER-|MED-)?P0*(\d+)_/.exec(clave);
-      dias[m[1]] = { fecha: m[1], oficina: pm && pm[1] ? (pm[1] === "MED-" ? "Medellín" : "Aeropuerto") : "Bogotá 101", puesto: pm ? pm[2] : "" };
-    }
-    function fin() { estado.misReservas = Object.keys(dias).sort().map(function (k) { return dias[k]; }); return Object.keys(dias); }
-    Object.keys(estado.locales).forEach(function (k) { var r = estado.locales[k].reg; if (r.usuario === userId) sumar(k, r.nombre); });
-    if (DEMO) { var db = demoDB(); Object.keys(db).forEach(function (k) { if (db[k].usuario === userId) sumar(k, db[k].nombre); }); return Promise.resolve(fin()); }
-    var url = "/_api/" + CONFIG.entitySet + "?$select=" + CONFIG.fClave + "," + CONFIG.fNombre + "&$top=500&$filter=" +
-      encodeURIComponent("(contains(" + CONFIG.fClave + ",'_" + meses[0] + "-') or contains(" + CONFIG.fClave + ",'_" + meses[1] + "-')) and " + CONFIG.fUsuario + " eq '" + userId + "'");
-    return api("GET", url).then(function (j) { (j && j.value || []).forEach(function (r) { sumar(r[CONFIG.fClave], r[CONFIG.fNombre]); }); return fin(); });
-  }
+  function reservasVentana(){return sb.from('bookings').select('id,booking_date,space_id').eq('profile_id',userId).eq('status','active').gte('booking_date',hoyISO()).lte('booking_date',fechaMaxima()).then(async function(r){if(r.error)fail(r.error);var ids=[...new Set((r.data||[]).map(x=>x.space_id))];if(!ids.length){estado.misReservas=[];return [];}var sr=await sb.from('spaces').select('id,code,space_type,office_id').in('id',ids);if(sr.error)fail(sr.error);var or=await sb.from('offices').select('id,name');if(or.error)fail(or.error);var sm=Object.fromEntries((sr.data||[]).map(x=>[x.id,x])),om=Object.fromEntries((or.data||[]).map(x=>[x.id,x.name])),days={};(r.data||[]).forEach(function(b){var sp=sm[b.space_id];if(sp?.space_type==='desk')days[b.booking_date]={id:b.id,fecha:b.booking_date,oficina:om[sp.office_id]||'Oficina',puesto:sp.code.replace('DESK-','')};});estado.misReservas=Object.keys(days).sort().map(x=>days[x]);return Object.keys(days);});}
   /* ---------- Contador "X de 10 reservas" ---------- */
   function fechaCorta(iso) { var p = iso.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
   function pintarCupo() {
@@ -418,13 +407,14 @@
     b.title = "Ver mis reservas";
     var html = "<h4>Mis reservas</h4><p class=\"jr-cupo-sub\">" + esc(nombreMes(m[0])) + " y " + esc(nombreMes(m[1])) + " · Bogotá 101, Aeropuerto y Medellín</p>";
     if (!n) html += '<div class="jr-cupo-vacio">Aún no tiene reservas de puesto.</div>';
-    else html += "<ul>" + lista.map(function (r) { return "<li><b>" + fechaCorta(r.fecha) + "</b><span>" + esc(r.oficina) + " · Puesto " + esc(r.puesto) + "</span></li>"; }).join("") + "</ul>";
+    else html += "<ul>" + lista.map(function(r){return '<li class="jr-cupo-reserva"><b>'+fechaCorta(r.fecha)+'</b><span>'+esc(r.oficina)+' · Puesto '+esc(r.puesto)+'</span><button type="button" class="jr-cupo-cancelar" data-booking-id="'+Number(r.id)+'">Cancelar</button></li>';}).join("")+"</ul>";
     var libres = Math.max(0, max - n);
     html += '<div class="jr-cupo-pie' + (libres ? "" : " lleno") + '">' + (libres ? "Le quedan " + libres + (libres === 1 ? " reserva disponible." : " reservas disponibles.") : "Ya usó todas sus reservas de este periodo.") + "</div>";
     pop.innerHTML = html;
     $("jr-cupo").hidden = false;
   }
-  function actualizarCupo() { if (!userId && !DEMO) return; reservasVentana().then(pintarCupo).catch(function () {}); }
+  $("jr-cupo-pop").addEventListener('click',async function(ev){var btn=ev.target.closest('.jr-cupo-cancelar');if(!btn)return;ev.preventDefault();ev.stopPropagation();var id=Number(btn.dataset.bookingId);if(!Number.isSafeInteger(id)||id<=0)return;if(!window.confirm('¿Cancelar esta reserva?'))return;btn.disabled=true;try{var r=await sb.rpc('cancel_booking',{p_booking_id:id});if(r.error)fail(r.error);await reservasVentana();pintarCupo();await cargar();}catch(e){alert(e.message);btn.disabled=false;}});
+  function actualizarCupo() { if (!userId && !DEMO) return; reservasVentana().then(pintarCupo).catch(function(e){console.error("Error contador Aeropuerto:",e);}); }
   /* ---------- Datos ---------- */
   function agrupar(regs, fecha) {
     var out = { puestos: {}, salas: {} }, ahora = Date.now(), vistos = {};
@@ -445,38 +435,11 @@
     });
     return out;
   }
-  function filaDe(r) { var cl = r[CONFIG.fClave] || "", m = /^AER-(P\d+)_/.exec(cl); return { id: r[CONFIG.idField], clave: cl, puesto: m ? m[1] : null, nombre: r[CONFIG.fNombre], usuario: CONFIG.fUsuario ? r[CONFIG.fUsuario] : "" }; }
-  function leer(fecha) {
-    if (DEMO) { var db = demoDB(); return Promise.resolve(agrupar(Object.keys(db).filter(function (k) { return db[k].fecha === fecha; }).map(function (k) { var r = db[k]; return { id: k, clave: k, puesto: r.puesto, nombre: r.nombre, usuario: r.usuario }; }), fecha)); }
-    var campos = [CONFIG.idField, CONFIG.fClave, CONFIG.fPuesto, CONFIG.fNombre];
-    if (CONFIG.fUsuario) campos.push(CONFIG.fUsuario);
-    var base = "/_api/" + CONFIG.entitySet + "?$select=" + campos.join(",") + "&$top=2000&$filter=";
-    // La clave siempre contiene la fecha (P05_2026-10-28 / SALA-1_2026-10-28_09): no depende del formato de la columna Fecha.
-    return api("GET", base + encodeURIComponent("startswith(" + CONFIG.fClave + ",'AER-') and contains(" + CONFIG.fClave + ",'_" + fecha + "')"))
-      .catch(function (e) {
-        if (e && e.status === 400) return api("GET", base + encodeURIComponent(CONFIG.fFecha + " eq " + fecha));
-        throw e;
-      })
-      .then(function (j) { return agrupar((j && j.value || []).map(filaDe), fecha); });
-  }
-  function crear(puesto, fecha, nombre, hora) {
-    var clave = claveDe(puesto, fecha, hora);
-    var marcar = function () { estado.locales[clave] = { t: Date.now(), fecha: fecha, reg: { id: null, clave: clave, puesto: puesto, nombre: nombre, usuario: userId } }; delete estado.borrados[clave]; };
-    if (DEMO) { var db = demoDB(); if (db[clave]) return Promise.reject(Object.assign(new Error("duplicado"), { status: 412 })); db[clave] = { puesto: puesto, fecha: fecha, nombre: nombre, usuario: userId }; demoSave(db); return Promise.resolve(); }
-    var b = {}; b[CONFIG.fClave] = clave; b[CONFIG.fPuesto] = "AER-" + puesto; b[CONFIG.fFecha] = fecha; b[CONFIG.fNombre] = nombre; b[CONFIG.fTipo] = MAPA[puesto].tipo;
-    if (CONFIG.fUsuario) b[CONFIG.fUsuario] = userId;
-    return api("POST", "/_api/" + CONFIG.entitySet, b).then(marcar);
-  }
-  function actualizar(r, nombre) {
-    if (DEMO) { var db = demoDB(); if (db[r.id]) { db[r.id].nombre = nombre; demoSave(db); } return Promise.resolve(); }
-    var b = {}; b[CONFIG.fNombre] = nombre;
-    return api("PATCH", "/_api/" + CONFIG.entitySet + "(" + r.id + ")", b).then(function () { if (estado.locales[r.clave]) estado.locales[r.clave].reg.nombre = nombre; });
-  }
-  function eliminar(r) {
-    if (DEMO) { var db = demoDB(); delete db[r.id]; demoSave(db); return Promise.resolve(); }
-    return api("DELETE", "/_api/" + CONFIG.entitySet + "(" + r.id + ")").then(function () { delete estado.locales[r.clave]; if (r.clave) estado.borrados[r.clave] = Date.now(); });
-  }
-
+  function filaDe(r){return r;}
+  function leer(fecha){return Promise.all([sb.from('bookings').select('id,profile_id,space_id,start_time').eq('booking_date',fecha).eq('status','active'),sb.rpc('get_booking_owners',{p_office_code:'APTO',p_date:fecha}),sb.rpc('get_admin_booking_ids',{p_office_code:'APTO',p_date:fecha})]).then(function(results){var own=results[0],names=results[1],admin=results[2];if(own.error)fail(own.error);if(names.error)fail(names.error);if(admin.error)fail(admin.error);var ids={};(own.data||[]).forEach(function(b){var sp=spaceById[b.space_id];if(!sp||b.profile_id!==userId)return;ids[claveDe(sp.oldId,fecha,null)]={id:b.id,usuario:userId};});if(esAdmin)(admin.data||[]).forEach(function(b){var old=b.space_code.startsWith('DESK-')?'P'+String(parseInt(b.space_code.slice(5),10)).padStart(2,'0'):null;if(!old)return;var key=claveDe(old,fecha,null);if(!ids[key])ids[key]={id:b.booking_id,usuario:'otro-usuario'};});var regs=[];(names.data||[]).forEach(function(n){var old=n.space_code.startsWith('DESK-')?'P'+String(parseInt(n.space_code.slice(5),10)).padStart(2,'0'):null;if(!old)return;var key=claveDe(old,fecha,null),match=ids[key];regs.push({id:match?match.id:null,clave:key,puesto:old,nombre:n.reserved_by||'Reservado',usuario:match?match.usuario:'otro-usuario'});});return agrupar(regs,fecha);});}
+  function crear(puesto,fecha,nombre,hora){var sp=spaceByCode[mapCode(puesto)];if(!sp)return Promise.reject(new Error('Espacio no registrado'));return sb.from('bookings').insert({profile_id:userId,space_id:sp.id,booking_date:fecha,status:'active'}).then(function(r){if(r.error)fail(r.error);});}
+  function actualizar(r,nombre){return Promise.reject(new Error('No se puede modificar el propietario de una reserva.'));}
+  function eliminar(r){if(!r||!Number.isSafeInteger(Number(r.id))||Number(r.id)<=0)return Promise.reject(new Error('Reserva sin identificador.'));return sb.rpc('cancel_booking',{p_booking_id:Number(r.id)}).then(function(v){if(v.error)fail(v.error);if(v.data!==true)throw new Error('Cancelación no confirmada.');});}
   /* ---------- Render ---------- */
   function cargar() {
     $("jr-fecha").value = estado.fecha;
@@ -485,7 +448,7 @@
       estado.server = data;
       $("jr-diag").hidden = true;
       $("jr-actualizado").textContent = new Date().toLocaleTimeString("es-CO");
-      modo(DEMO ? "MODO DEMO (datos locales)" : "Conectado a Dataverse", DEMO ? "" : "ok");
+      modo(DEMO ? "MODO DEMO (datos locales)" : "Conectado a Supabase", DEMO ? "" : "ok");
       render();
       actualizarCupo();
     }).catch(function (e) {
@@ -594,8 +557,8 @@
     inp.value = s ? s.nombre : usuarioActual;
     inp.disabled = !puedeReservar;
     $("jr-nombre-wrap").hidden = !puedeReservar && !s;
-    $("jr-aplicar").hidden = !puedeReservar;
-    $("jr-aplicar").textContent = s ? "Actualizar nombre" : "Reservar";
+    $("jr-aplicar").hidden = !puedeReservar || !!s;
+    $("jr-aplicar").textContent = "Reservar";
     $("jr-liberar").hidden = !puedeLiberar;
     $("jr-liberar").textContent = "Liberar";
     if (puedeReservar) setTimeout(function () { inp.focus(); inp.select(); }, 30);
@@ -754,8 +717,9 @@
     render();
     return;
   }
+  var office=await sb.from('offices').select('id').eq('code','APTO').single();if(office.error)fail(office.error);var spaces=await sb.from('spaces').select('id,code').eq('office_id',office.data.id);if(spaces.error)fail(spaces.error);(spaces.data||[]).forEach(function(sp){var old=sp.code.startsWith('DESK-')?'P'+String(parseInt(sp.code.slice(5),10)).padStart(2,'0'):null;if(old){spaceByCode[sp.code]=sp;spaceById[sp.id]={oldId:old};}});
   sessionStorage.removeItem("jrLoginIntentos");
-  $("jr-quien").textContent = DEMO ? "" : (usuarioActual || "Usuario autenticado");
+  $("jr-quien").textContent=usuarioActual;$("jr-nombre").value=usuarioActual;$("jr-nombre").readOnly=true;
   $("jr-cupo-btn").addEventListener("click", function (ev) { ev.stopPropagation(); var c = $("jr-cupo"), a = !c.classList.contains("abierto"); c.classList.toggle("abierto", a); this.setAttribute("aria-expanded", a); });
   document.addEventListener("click", function (ev) { var c = $("jr-cupo"); if (c && !c.contains(ev.target)) { c.classList.remove("abierto"); $("jr-cupo-btn").setAttribute("aria-expanded", "false"); } });
 
@@ -765,12 +729,4 @@
 })();
 </script>
 <!-- {% endraw %} -->
-<html xmlns:mso="urn:schemas-microsoft-com:office:office" xmlns:msdt="uuid:C2F41010-65B3-11d1-A29F-00AA00C14882"><head>
-<!--[if gte mso 9]><xml>
-<mso:CustomDocumentProperties>
-<mso:_dlc_DocId msdt:dt="string">FZZC36VWXTU7-372520290-1441071</mso:_dlc_DocId>
-<mso:_dlc_DocIdItemGuid msdt:dt="string">8a8640b1-cd1a-4dfb-a1c4-ccbb652de031</mso:_dlc_DocIdItemGuid>
-<mso:_dlc_DocIdUrl msdt:dt="string">https://wwjwm.sharepoint.com/sites/LATAM/Colombia/_layouts/15/DocIdRedir.aspx?ID=FZZC36VWXTU7-372520290-1441071, FZZC36VWXTU7-372520290-1441071</mso:_dlc_DocIdUrl>
-</mso:CustomDocumentProperties>
-</xml><![endif]-->
-</head>
+</body></html>
