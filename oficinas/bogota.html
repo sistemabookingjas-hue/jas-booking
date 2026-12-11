@@ -65,15 +65,17 @@
       <label class="jr-field"><span>Fecha</span><input type="date" id="jr-m-fecha"></label>
       <p id="jr-modal-fecha" class="jr-sub"></p>
       <p id="jr-modal-estado" class="jr-estado"></p>
-        <div id="jr-dotacion" class="jr-dotacion" hidden aria-label="Dotación informativa del puesto">
-          <div class="jr-dotacion-titulo">Este puesto cuenta con:</div>
-          <div class="jr-dotacion-equipos">
-            <div class="jr-dotacion-item"><svg viewBox="0 0 92 48" aria-hidden="true" focusable="false"><rect x="3" y="4" width="40" height="28" rx="3" fill="#1b3559"/><rect x="6" y="7" width="34" height="22" rx="1" fill="#cce9f5"/><rect x="49" y="4" width="40" height="28" rx="3" fill="#1b3559"/><rect x="52" y="7" width="34" height="22" rx="1" fill="#cce9f5"/><path d="M23 32v7m46-7v7M13 41h20m26 0h20" stroke="#60758b" stroke-width="4" stroke-linecap="round"/></svg><span><b>2 monitores</b></span></div>
-            <div class="jr-dotacion-item"><svg viewBox="0 0 92 48" aria-hidden="true" focusable="false"><rect x="6" y="12" width="80" height="26" rx="5" fill="#53677f"/><rect x="9" y="14" width="74" height="20" rx="3" fill="#e8edf3"/><path d="M15 19h61M15 24h61M15 29h61M23 17v13m9-13v13m9-13v8m9-8v8m9-8v13m9-13v13" stroke="#a4b3c3" stroke-width="2"/><path d="M35 31h23" stroke="#a4b3c3" stroke-width="3"/></svg><span><b>1 teclado</b></span></div>
-            <div class="jr-dotacion-item"><svg viewBox="0 0 92 48" aria-hidden="true" focusable="false"><path d="M46 5c-12 0-18 9-18 20s7 19 18 19 18-8 18-19S58 5 46 5Z" fill="#d9e3ee" stroke="#52677f" stroke-width="3"/><path d="M46 6v17M29 23h34" stroke="#52677f" stroke-width="2"/><rect x="44" y="12" width="4" height="8" rx="2" fill="#52677f"/></svg><span><b>1 mouse</b></span></div>
+        <div id="jr-dotacion" class="jr-dotacion" hidden aria-label="Dotación del puesto">
+            <div class="jr-dotacion-titulo">Este puesto cuenta con:</div>
+            <div class="jr-dotacion-equipos">
+              <div class="jr-dotacion-item" data-equipo="monitors"><svg viewBox="0 0 92 48" aria-hidden="true" focusable="false"><rect x="3" y="4" width="40" height="28" rx="3" fill="#1b3559"/><rect x="6" y="7" width="34" height="22" rx="1" fill="#cce9f5"/><rect x="49" y="4" width="40" height="28" rx="3" fill="#1b3559"/><rect x="52" y="7" width="34" height="22" rx="1" fill="#cce9f5"/><path d="M23 32v7m46-7v7M13 41h20m26 0h20" stroke="#60758b" stroke-width="4" stroke-linecap="round"/></svg><span><b data-equipo-label="monitors">Consultando...</b></span></div>
+              <div class="jr-dotacion-item" data-equipo="keyboard"><svg viewBox="0 0 92 48" aria-hidden="true" focusable="false"><rect x="6" y="12" width="80" height="26" rx="5" fill="#53677f"/><rect x="9" y="14" width="74" height="20" rx="3" fill="#e8edf3"/><path d="M15 19h61M15 24h61M15 29h61M23 17v13m9-13v13m9-13v8m9-8v8m9-8v13m9-13v13" stroke="#a4b3c3" stroke-width="2"/><path d="M35 31h23" stroke="#a4b3c3" stroke-width="3"/></svg><span><b data-equipo-label="keyboard">Consultando...</b></span></div>
+              <div class="jr-dotacion-item" data-equipo="mouse"><svg viewBox="0 0 92 48" aria-hidden="true" focusable="false"><path d="M46 5c-12 0-18 9-18 20s7 19 18 19 18-8 18-19S58 5 46 5Z" fill="#d9e3ee" stroke="#52677f" stroke-width="3"/><path d="M46 6v17M29 23h34" stroke="#52677f" stroke-width="2"/><rect x="44" y="12" width="4" height="8" rx="2" fill="#52677f"/></svg><span><b data-equipo-label="mouse">Consultando...</b></span></div>
+              <div class="jr-dotacion-item" data-equipo="stand"><svg viewBox="0 0 92 48" aria-hidden="true" focusable="false"><rect x="20" y="5" width="52" height="28" rx="3" fill="#cce9f5" stroke="#52677f" stroke-width="3"/><path d="M14 37h64l-8 5H22z" fill="#52677f"/><path d="M46 33v5" stroke="#52677f" stroke-width="3"/></svg><span><b data-equipo-label="stand">Consultando...</b></span></div>
+            </div>
+            <div id="jr-dotacion-nota" class="jr-dotacion-nota" role="status" aria-live="polite">Consultando inventario...</div>
+            <div class="jr-dotacion-aviso"><strong>⚠️ Ten en cuenta</strong><p>Verifica los equipos al ocupar el puesto. Si falta algún elemento o encuentras daños, repórtalos a Soporte IT.</p><p><b>Si no reportas novedades, se entenderá que recibiste el puesto completo y en buen estado.</b></p></div>
           </div>
-          <div class="jr-dotacion-nota">Dotación de referencia, pendiente de validar con el inventario de cada puesto.</div>
-        </div>
       <div id="jr-horas-wrap" hidden>
         <span class="jr-horas-tit">Seleccione una o varias horas (8:00 a. m. – 6:00 p. m.)</span>
         <div id="jr-horas" class="jr-horas"></div>
@@ -223,7 +225,7 @@
   /* Dotacion provisional visible solo en los puestos, no en salas ni Phonebooks. */
   #jas-reservas .jr-dotacion{margin:8px 0 10px;padding:10px 11px;background:#f5f8fc;border:1px solid #dce6f1;border-radius:10px}
   #jas-reservas .jr-dotacion-titulo{font-size:.82rem;font-weight:750;color:#0b2d5b;margin-bottom:8px}
-  #jas-reservas .jr-dotacion-equipos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  #jas-reservas .jr-dotacion-equipos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
   #jas-reservas .jr-dotacion-item{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:6px 3px;text-align:center}
   #jas-reservas .jr-dotacion-item svg{width:68px;max-width:100%;height:36px;display:block}
   #jas-reservas .jr-dotacion-item span{font-size:.71rem;color:#273e5b;line-height:1.25}
@@ -697,6 +699,37 @@
   }
 
   /* ---------- Ventana emergente ---------- */
+  var inventarioPuestos = {}, inventarioCargado = false, inventarioError = '';
+  function mostrarDotacion(id) {
+    var num = numPuesto(id), row = inventarioPuestos[num], nota = $("jr-dotacion-nota");
+    var textos = row ? {
+      monitors: row.monitors + (row.monitors === 1 ? ' monitor' : ' monitores'),
+      keyboard: row.has_keyboard ? '1 teclado' : 'Sin teclado',
+      mouse: row.has_mouse ? '1 mouse' : 'Sin mouse',
+      stand: row.has_laptop_stand ? '1 soporte portátil' : 'Sin soporte portátil'
+    } : {};
+    ['monitors','keyboard','mouse','stand'].forEach(function(tipo) {
+      var item = root.querySelector('[data-equipo="'+tipo+'"]');
+      item.querySelector('[data-equipo-label]').textContent = row ? textos[tipo] : 'Sin verificar';
+      item.classList.toggle('sin-equipo', !!row && (tipo==='monitors' ? row.monitors===0 : tipo==='keyboard' ? !row.has_keyboard : tipo==='mouse' ? !row.has_mouse : !row.has_laptop_stand));
+    });
+    nota.textContent = row ? 'Inventario registrado para el puesto '+num+'.' : inventarioError || (inventarioCargado ? 'Este puesto no tiene inventario registrado. Consulta a Soporte IT.' : 'Consultando inventario...');
+  }
+  async function cargarInventario() {
+    inventarioError=''; inventarioCargado=false;
+    try {
+      var r=await sb.from('space_inventory').select('space_id,monitors,has_keyboard,has_mouse,has_laptop_stand').in('space_id',Object.keys(spaceById));
+      if(r.error)throw r.error;
+      inventarioPuestos={};
+      (r.data||[]).forEach(function(row){var sp=spaceById[row.space_id];if(sp && /^P\d+$/.test(sp.oldId))inventarioPuestos[numPuesto(sp.oldId)]=row;});
+    } catch(e) {
+      console.error('No se pudo leer inventario Bogotá:',e);
+      inventarioError='No se pudo consultar el inventario. Informa a Soporte IT antes de usar el puesto.';
+    } finally {
+      inventarioCargado=true;
+      if(estado.actual && MAPA[estado.actual]?.tipo==='Puesto')mostrarDotacion(estado.actual);
+    }
+  }
   function abrir(id) {
     var e = MAPA[id];
     estado.actual = id; estado.horasSel = {};
@@ -704,6 +737,7 @@
     var f = $("jr-m-fecha"); f.value = estado.fecha; f.min = CONFIG.permitirFechasPasadas ? "" : hoyISO(); if (!esAdmin) f.max = fechaMaxima();
     $("jr-modal-fecha").textContent = fechaLarga(estado.fecha);
     $("jr-dotacion").hidden = e.tipo !== "Puesto";
+    if(e.tipo === "Puesto") mostrarDotacion(id);
     if (e.tipo === "Sala") abrirSala(e); else abrirPuesto(e);
     $("jr-modal").hidden = false;
   }
@@ -906,6 +940,7 @@
   var office=await sb.from('offices').select('id').eq('code','BOG101').single();if(office.error)fail(office.error);
   var spaces=await sb.from('spaces').select('id,code').eq('office_id',office.data.id);if(spaces.error)fail(spaces.error);
   (spaces.data||[]).forEach(function(sp){var old=sp.code.startsWith('DESK-')?'P'+String(parseInt(sp.code.slice(5),10)).padStart(2,'0'):sp.code==='ROOM-MILAN'?'SALA-1':sp.code==='ROOM-COLOMBIA'?'SALA-2':sp.code.startsWith('PHONE-')?'PB-'+sp.code.slice(6):null;if(old){spaceByCode[sp.code]=sp;spaceById[sp.id]={oldId:old};}});
+  await cargarInventario();
   sessionStorage.removeItem("jrLoginIntentos");
   $("jr-quien").textContent=usuarioActual;$("jr-nombre").value=usuarioActual;$("jr-nombre").readOnly=true;
   $("jr-cupo-btn").addEventListener("click", function (ev) { ev.stopPropagation(); var c = $("jr-cupo"), a = !c.classList.contains("abierto"); c.classList.toggle("abierto", a); this.setAttribute("aria-expanded", a); });
