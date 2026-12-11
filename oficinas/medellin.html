@@ -65,6 +65,7 @@
       <label class="jr-field"><span>Fecha</span><input type="date" id="jr-m-fecha"></label>
       <p id="jr-modal-fecha" class="jr-sub"></p>
       <p id="jr-modal-estado" class="jr-estado"></p>
+<section id="jr-inventario" class="jr-inventario" hidden><strong>Este puesto cuenta con:</strong><div class="jr-inv-grid"><div class="jr-inv-item" data-equipo="monitors"><svg viewBox="0 0 92 48" aria-hidden="true"><rect x="3" y="4" width="40" height="28" rx="3" fill="#1b3559"/><rect x="6" y="7" width="34" height="22" fill="#cce9f5"/><rect x="49" y="4" width="40" height="28" rx="3" fill="#1b3559"/><rect x="52" y="7" width="34" height="22" fill="#cce9f5"/><path d="M23 32v7m46-7v7M13 41h20m26 0h20" stroke="#60758b" stroke-width="4"/></svg><b data-label="monitors">Consultando...</b></div><div class="jr-inv-item" data-equipo="keyboard"><svg viewBox="0 0 92 48" aria-hidden="true"><rect x="6" y="12" width="80" height="26" rx="5" fill="#53677f"/><rect x="9" y="14" width="74" height="20" rx="3" fill="#e8edf3"/><path d="M15 19h61M15 24h61M15 29h61M23 17v13m9-13v13m9-13v8m9-8v8m9-8v13m9-13v13" stroke="#a4b3c3" stroke-width="2"/></svg><b data-label="keyboard">Consultando...</b></div><div class="jr-inv-item" data-equipo="mouse"><svg viewBox="0 0 92 48" aria-hidden="true"><path d="M46 5c-12 0-18 9-18 20s7 19 18 19 18-8 18-19S58 5 46 5Z" fill="#d9e3ee" stroke="#52677f" stroke-width="3"/><path d="M46 6v17M29 23h34" stroke="#52677f" stroke-width="2"/></svg><b data-label="mouse">Consultando...</b></div><div class="jr-inv-item" data-equipo="stand"><svg viewBox="0 0 92 48" aria-hidden="true"><rect x="20" y="5" width="52" height="28" rx="3" fill="#cce9f5" stroke="#52677f" stroke-width="3"/><path d="M14 37h64l-8 5H22z" fill="#52677f"/></svg><b data-label="stand">Consultando...</b></div></div><p id="jr-inv-status" role="status">Consultando inventario...</p><div class="jr-inv-aviso"><strong>⚠️ Ten en cuenta</strong><p>Verifica los equipos al ocupar el puesto. Si falta algún elemento o encuentras daños, repórtalos a Soporte IT.</p><p><b>Si no reportas novedades, se entenderá que recibiste el puesto completo y en buen estado.</b></p></div></section>
       <div id="jr-horas-wrap" hidden>
         <span class="jr-horas-tit">Seleccione una o varias horas (8:00 a. m. – 6:00 p. m.)</span>
         <div id="jr-horas" class="jr-horas"></div>
@@ -197,7 +198,18 @@
 #jas-reservas .jr-cupo-pop .jr-cupo-pie{margin-top:8px;padding-top:8px;border-top:1px solid #eef1f5;font-size:.75rem;font-weight:700;color:var(--verde)}
 #jas-reservas .jr-cupo-pop .jr-cupo-pie.lleno{color:var(--rojo)}
 #jas-reservas .jr-sede{display:none!important}
-#jas-reservas .jr-hora.vencida{background:#e5e7eb!important;color:#6b7280!important;border-color:#9ca3af!important;cursor:not-allowed!important}#jas-reservas .jr-cupo-reserva{display:grid;grid-template-columns:75px minmax(0,1fr) auto;gap:6px;align-items:center}#jas-reservas .jr-cupo-cancelar{background:#c0392b;color:#fff;border:0;border-radius:5px;padding:5px 7px;font-size:11px;cursor:pointer}</style>
+#jas-reservas .jr-hora.vencida{background:#e5e7eb!important;color:#6b7280!important;border-color:#9ca3af!important;cursor:not-allowed!important}#jas-reservas .jr-cupo-reserva{display:grid;grid-template-columns:75px minmax(0,1fr) auto;gap:6px;align-items:center}#jas-reservas .jr-cupo-cancelar{background:#c0392b;color:#fff;border:0;border-radius:5px;padding:5px 7px;font-size:11px;cursor:pointer}
+#jas-reservas .jr-inventario{padding:10px;margin:9px 0;background:#f5f8fc;border:1px solid #dce6f1;border-radius:10px;color:#0b2d5b;font-size:12px}
+#jas-reservas .jr-inv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:7px}
+#jas-reservas .jr-inv-item{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:6px 2px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;min-width:0}
+#jas-reservas .jr-inv-item svg{width:60px;max-width:100%;height:34px}
+#jas-reservas .jr-inv-item b{font-size:10px;line-height:1.25;color:#273e5b}
+#jas-reservas .jr-inv-item.sin-equipo{opacity:.6;background:#eee}
+#jas-reservas #jr-inv-status{font-size:10px;color:#667085;margin:7px 0}
+#jas-reservas .jr-inv-aviso{border-left:4px solid #d99014;background:#fff8e9;border-radius:6px;padding:9px;color:#4a3a20;line-height:1.4}
+#jas-reservas .jr-inv-aviso p{margin:5px 0 0}
+@media(max-width:400px){#jas-reservas .jr-inv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -509,12 +521,36 @@
   }
 
   /* ---------- Ventana emergente ---------- */
+  var inventarioPuestos={},inventarioError='',inventarioCargado=false;
+  function numeroInventario(id){return parseInt(String(id).replace(/\D/g,''),10);}
+  function mostrarInventario(id){
+    var num=numeroInventario(id),r=inventarioPuestos[num],estadoInv=$("jr-inv-status");
+    var etiquetas=r?{monitors:r.monitors+(r.monitors===1?' monitor':' monitores'),keyboard:r.has_keyboard?'1 teclado':'Sin teclado',mouse:r.has_mouse?'1 mouse':'Sin mouse',stand:r.has_laptop_stand?'1 soporte portátil':'Sin soporte portátil'}:{};
+    ['monitors','keyboard','mouse','stand'].forEach(function(tipo){
+      var item=root.querySelector('[data-equipo="'+tipo+'"]');
+      item.querySelector('[data-label="'+tipo+'"]').textContent=r?etiquetas[tipo]:'Sin verificar';
+      item.classList.toggle('sin-equipo',!!r&&(tipo==='monitors'?r.monitors===0:tipo==='keyboard'?!r.has_keyboard:tipo==='mouse'?!r.has_mouse:!r.has_laptop_stand));
+    });
+    estadoInv.textContent=r?'Inventario del puesto '+num+'.':inventarioError||(inventarioCargado?'Sin inventario registrado. Consulta a Soporte IT.':'Consultando inventario...');
+  }
+  async function cargarInventario(){
+    inventarioError='';inventarioCargado=false;
+    try{var ids=Object.keys(spaceById).map(Number);if(!ids.length)throw new Error('No se encontraron espacios.');
+      var r=await sb.from('space_inventory').select('space_id,monitors,has_keyboard,has_mouse,has_laptop_stand').in('space_id',ids);
+      if(r.error)throw r.error;inventarioPuestos={};
+      (r.data||[]).forEach(function(item){var sp=spaceById[item.space_id];if(sp&&/^P\d+$/.test(sp.oldId))inventarioPuestos[numeroInventario(sp.oldId)]=item;});
+    }catch(e){console.error('Inventario '+OFFICE_INVENTORY_CODE+':',e);inventarioError='No se pudo consultar el inventario. Informa a Soporte IT.';}
+    finally{inventarioCargado=true;}
+  }
+  var OFFICE_INVENTORY_CODE='MED';
   function abrir(id) {
     var e = MAPA[id];
     estado.actual = id; estado.horasSel = {};
     $("jr-modal-titulo").textContent = e.label;
     var f = $("jr-m-fecha"); f.value = estado.fecha; f.min = CONFIG.permitirFechasPasadas ? "" : hoyISO(); if (!esAdmin) f.max = fechaMaxima();
     $("jr-modal-fecha").textContent = fechaLarga(estado.fecha);
+    $("jr-inventario").hidden = e.tipo !== "Puesto";
+    if(e.tipo === "Puesto") mostrarInventario(id);
     if (e.tipo === "Sala") abrirSala(e); else abrirPuesto(e);
     $("jr-modal").hidden = false;
   }
@@ -705,6 +741,7 @@
     return;
   }
   var office=await sb.from('offices').select('id').eq('code','MED').single();if(office.error)fail(office.error);var spaces=await sb.from('spaces').select('id,code').eq('office_id',office.data.id);if(spaces.error)fail(spaces.error);(spaces.data||[]).forEach(function(sp){var old=sp.code.startsWith('DESK-')?'P'+String(parseInt(sp.code.slice(5),10)).padStart(2,'0'):sp.code==='ROOM-1'?'SALA-1':null;if(old){spaceByCode[sp.code]=sp;spaceById[sp.id]={oldId:old};}});
+  await cargarInventario();
   sessionStorage.removeItem("jrLoginIntentos");
   $("jr-quien").textContent=usuarioActual;$("jr-nombre").value=usuarioActual;$("jr-nombre").readOnly=true;
   $("jr-cupo-btn").addEventListener("click", function (ev) { ev.stopPropagation(); var c = $("jr-cupo"), a = !c.classList.contains("abierto"); c.classList.toggle("abierto", a); this.setAttribute("aria-expanded", a); });
