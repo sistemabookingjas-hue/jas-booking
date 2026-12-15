@@ -639,7 +639,8 @@
   function horasSala(id) { var s = estado.server.salas[id] || {}; return HORAS.filter(function (h) { return s[h]; }); }
   function vista(id) {
     if (MAPA[id].tipo === "Sala") {
-      var n = horasSala(id).length;
+      // Solo las reservas de franjas que aun no han comenzado ocupan el plano.
+      var n = horasSala(id).filter(function (h) { return !horaYaIniciada(estado.fecha, h); }).length;
       return n ? { clase: "ocupado", nombre: n + (n === 1 ? " h reservada" : " h reservadas") } : { clase: "", nombre: "" };
     }
     var fijo = puestoFijo(id);
@@ -788,8 +789,8 @@
       var r = res[h];
       var vencida=horaYaIniciada(estado.fecha,h);
       var deshabilitada=ro || vencida || (!!r && !puedeModificar(r));
-      return '<button type="button" class="jr-hora' + (r ? " ocupada" : vencida ? " vencida" : "") + '" data-h="' + h + '"' + (deshabilitada ? " disabled" : "") + ' title="' + (r ? "Reservada por " + esc(r.nombre) : vencida ? "No disponible: horario iniciado" : "Libre") + '">' +
-        "<b>" + rango(h) + "</b><span>" + (r ? "Reservada por " + esc(r.nombre) : vencida ? "No disponible: horario iniciado" : "Libre") + "</span></button>";
+      return '<button type="button" class="jr-hora' + (vencida ? " vencida" : r ? " ocupada" : "") + '" data-h="' + h + '"' + (deshabilitada ? " disabled" : "") + ' title="' + (vencida ? "No disponible: horario iniciado" : r ? "Reservada por " + esc(r.nombre) : "Libre") + '">' +
+        "<b>" + rango(h) + "</b><span>" + (vencida ? "No disponible: horario iniciado" : r ? "Reservada por " + esc(r.nombre) : "Libre") + "</span></button>";
     }).join("");
     $("jr-nombre").value = usuarioActual;
     $("jr-nombre").disabled = ro;
