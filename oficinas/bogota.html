@@ -788,8 +788,8 @@
       var r = res[h];
       var vencida=horaYaIniciada(estado.fecha,h);
       var deshabilitada=ro || vencida || (!!r && !puedeModificar(r));
-      return '<button type="button" class="jr-hora' + (vencida ? " vencida" : r ? " ocupada" : "") + '" data-h="' + h + '"' + (deshabilitada ? " disabled" : "") + ' title="' + (vencida ? "No disponible: horario iniciado" : r ? "Reservada por " + esc(r.nombre) : "Libre") + '">' +
-        "<b>" + rango(h) + "</b><span>" + (vencida ? "No disponible: horario iniciado" : r ? "Reservada por " + esc(r.nombre) : "Libre") + "</span></button>";
+      return '<button type="button" class="jr-hora' + (r ? " ocupada" : vencida ? " vencida" : "") + '" data-h="' + h + '"' + (deshabilitada ? " disabled" : "") + ' title="' + (r ? "Reservada por " + esc(r.nombre) : vencida ? "No disponible: horario iniciado" : "Libre") + '">' +
+        "<b>" + rango(h) + "</b><span>" + (r ? "Reservada por " + esc(r.nombre) : vencida ? "No disponible: horario iniciado" : "Libre") + "</span></button>";
     }).join("");
     $("jr-nombre").value = usuarioActual;
     $("jr-nombre").disabled = ro;
