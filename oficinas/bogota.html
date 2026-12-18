@@ -302,8 +302,8 @@
     ],
 
     // 3. Puestos exclusivos JAS SSC (53 a 76): solo estas cuentas pueden reservarlos
-    sscDesde: 53,
-    sscHasta: 76,
+    sscDesde: 45,
+    sscHasta: 62,
     // 4–5. Puestos fijos: siempre aparecen reservados y nadie puede reservarlos
     puestosFijos: { 33: "RH", 44: "RH", 39: "IT" },
     // Límites por usuario (solo puestos; las salas no tienen límite)
@@ -407,7 +407,7 @@
   function fechaCorta(fecha){if(!fecha)return '';var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha);return m?m[3]+'/'+m[2]+'/'+m[1]:fecha;}
   var HORAS = [];
   for (var hx = CONFIG.horaInicio; hx < CONFIG.horaFin; hx++) HORAS.push(hx);
-  var MSG_SSC = "Estos puestos de trabajo son para el uso de JAS SSC y no está permitido reservar en estos puestos. Solo podrá reservar del puesto 1 al " + (CONFIG.sscDesde - 1) + ".";
+  var MSG_SSC = "Estos puestos son exclusivos de JAS SSC. Personal general Colombia: puede reservar puestos 1 al 44 y 63 al 76 (excepto puestos especiales).";
 
   function hoyISO() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -490,6 +490,7 @@
   function motivoBloqueo(id) {
     var fijo = puestoFijo(id);
     if (fijo) return "Este puesto está asignado de forma permanente a " + fijo + ".";
+    if (esAdmin) return "";
     if (esSSC(id) && !enListaSSC()) return MSG_SSC;
     if (!esSSC(id) && enListaSSC()) return MSG_SSC_2;
     return "";
