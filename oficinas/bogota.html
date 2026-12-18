@@ -402,6 +402,20 @@
   function lista(a) { return (a || []).map(function (x) { return String(x).trim().toLowerCase(); }).filter(Boolean); }
   var userId=JAS_AUTH.profile.id,usuarioActual=JAS_AUTH.profile.full_name,correoActual=JAS_AUTH.profile.email.toLowerCase(),rolesActual=[],conSesion=true,esAdmin=JAS_AUTH.profile.is_admin===true;
   var sb=JAS_AUTH.client,spaceByCode={},spaceById={};
+  // Permiso SSC del perfil autenticado, administrado desde Supabase.
+  var permisoSSC=false;
+  var consultaSSC=await sb.from('special_permissions')
+    .select('is_active')
+    .eq('profile_id',userId)
+    .eq('permission_code','BOG_SSC');
+  if(consultaSSC.error){
+    console.error('No se pudo consultar el permiso SSC:',consultaSSC.error);
+    var avisoSSC=document.getElementById('jr-aviso');
+    avisoSSC.hidden=false;
+    avisoSSC.textContent='No se pudo verificar el permiso SSC. Comunícate con Soporte IT y vuelve a cargar la página.';
+    return;
+  }
+  permisoSSC=(consultaSSC.data||[]).some(function(p){return p.is_active===true;});
   function mapCode(id){if(/^P\d+$/.test(id))return 'DESK-'+parseInt(id.slice(1),10);if(id==='SALA-1')return 'ROOM-MILAN';if(id==='SALA-2')return 'ROOM-COLOMBIA';if(id.startsWith('PB-'))return 'PHONE-'+id.slice(3);return '';}
   function fail(e){throw new Error(e?.message||'Error de Supabase')}
   function fechaCorta(fecha){if(!fecha)return '';var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha);return m?m[3]+'/'+m[2]+'/'+m[1]:fecha;}
@@ -476,7 +490,7 @@
   function rango(h) { return hh(h) + " – " + hh(h + 1); }
   function numPuesto(id) { return /^P\d+$/.test(id) ? parseInt(id.slice(1), 10) : 0; }
   function esSSC(id) { var n = numPuesto(id); return n >= CONFIG.sscDesde && n <= CONFIG.sscHasta; }
-  function enListaSSC() { return !!correoActual && lista(CONFIG.personalSSC).indexOf(correoActual) > -1; }
+  function enListaSSC() { return permisoSSC; }
   function esPropia(r) { if (!r) return false; if (r.usuario) return r.usuario === userId; return !!usuarioActual && r.nombre === usuarioActual; }
   function puedeModificar(r) { return esAdmin || esPropia(r); }
   function secuencia(items, fn) { return items.reduce(function (p, x) { return p.then(function () { return fn(x); }); }, Promise.resolve()); }
